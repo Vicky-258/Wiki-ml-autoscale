@@ -1,0 +1,11 @@
+version: "3.8"
+services:
+  serve:
+    build:
+      context: .
+      dockerfile: Dockerfile.serve
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/app/data:ro
+      - ./models:/app/models:ro

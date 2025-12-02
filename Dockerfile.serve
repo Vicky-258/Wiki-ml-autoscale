@@ -1,0 +1,42 @@
+# ============================
+# STAGE 1 — Builder
+# ============================
+FROM ghcr.io/astral-sh/uv:python3.12-bookworm AS builder
+
+WORKDIR /app
+
+# Install deps into a venv (temporary)
+COPY pyproject.toml uv.lock ./
+RUN uv sync --no-dev
+
+# Copy source
+COPY src/ src/
+COPY models/current_model.joblib models/current_model.joblib
+COPY models/current_metrics.json models/current_metrics.json
+COPY data/wikipedia_hourly.csv data/wikipedia_hourly.csv
+
+# ============================
+# STAGE 2 — Final Runtime
+# ============================
+FROM python:3.12-slim AS runtime
+
+WORKDIR /app
+
+# Install system deps used by numpy/scipy/pandas (required)
+RUN apt-get update && apt-get install -y \
+    libatlas3-base \
+    liblapack3 \
+    libgfortran5 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy Python packages from builder (NO VENV)
+COPY --from=builder /app/.venv/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+
+# Copy app code
+COPY --from=builder /app/src src/
+COPY --from=builder /app/models models/
+COPY --from=builder /app/data data/
+
+EXPOSE 5000
+
+CMD ["python", "-m", "uvicorn", "src.app:app", "--host", "0.0.0.0", "--port", "5000"]

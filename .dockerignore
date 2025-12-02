@@ -1,0 +1,37 @@
+# Ignore virtual environments
+.venv/
+venv/
+
+# Ignore all models EXCEPT production ones
+models/*
+!models/current_model.joblib
+!models/current_metrics.json
+
+# Ignore raw data files (unless you explicitly need them)
+data/*
+!data/wikipedia_hourly.csv
+
+# Ignore training artifacts
+*.joblib
+metrics-*.json
+
+# Ignore python/misc garbage
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# OS/editor junk
+.DS_Store
+Thumbs.db
+
+# Build folders
+dist/
+build/
+
+# Git
+.git/
+.gitignore
+
+# Cache directories
+.cache/

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wiki-ml-config
+data:
+  LAGS: "24"
+  MODEL_PATH: "/models/current_model.joblib"
+  METRICS_PATH: "/models/current_metrics.json"
+  DATA_FILE: "/data/wikipedia_hourly.csv"
+  LOG_LEVEL: "INFO"
+  REFRESH_INTERVAL_MINUTES: "60"

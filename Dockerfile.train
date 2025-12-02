@@ -1,0 +1,37 @@
+# ============================
+# STAGE 1 — Builder
+# ============================
+FROM ghcr.io/astral-sh/uv:python3.12-bookworm AS builder
+
+WORKDIR /app
+
+# Install deps into a venv (just like serve)
+COPY pyproject.toml uv.lock ./
+RUN uv sync --no-dev
+
+# Copy ALL source code (clean)
+COPY src/ src/
+
+# Copy data (PVC overrides this later anyway)
+COPY data data/
+
+# ============================
+# STAGE 2 — Final Runtime
+# ============================
+FROM python:3.12-slim AS runtime
+
+WORKDIR /app
+
+# ❗ NO APT-GET — your network blocks it
+# ❗ All deps already bundled by uv in builder stage
+
+# Copy Python packages
+COPY --from=builder /app/.venv/lib/python3.12/site-packages \
+                   /usr/local/lib/python3.12/site-packages
+
+# Copy source code
+COPY --from=builder /app/src src/
+COPY --from=builder /app/data data/
+
+# IMPORTANT: run retrain as module so imports work
+CMD ["python", "-m", "src.retrain"]

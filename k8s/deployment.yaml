@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wiki-ml
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wiki-ml
+  template:
+    metadata:
+      labels:
+        app: wiki-ml
+    spec:
+      containers:
+        - name: wiki-ml
+          image: wiki-serve:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 2
+            periodSeconds: 5 
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"
+              
+          volumeMounts:
+            - name: model-storage
+              mountPath: /models
+            - name: model-storage
+              mountPath: /data
+              
+          env:
+            - name: LAGS
+              valueFrom:
+                configMapKeyRef:
+                  name: wiki-ml-config
+                  key: LAGS
+          
+            - name: MODEL_PATH
+              valueFrom:
+                configMapKeyRef:
+                  name: wiki-ml-config
+                  key: MODEL_PATH
+          
+            - name: METRICS_PATH
+              valueFrom:
+                configMapKeyRef:
+                  name: wiki-ml-config
+                  key: METRICS_PATH
+          
+            - name: DATA_FILE
+              valueFrom:
+                configMapKeyRef:
+                  name: wiki-ml-config
+                  key: DATA_FILE
+          
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: wiki-ml-config
+                  key: LOG_LEVEL
+          
+            - name: REFRESH_INTERVAL_MINUTES
+              valueFrom:
+                configMapKeyRef:
+                  name: wiki-ml-config
+                  key: REFRESH_INTERVAL_MINUTES
+                  
+      volumes:
+        - name: model-storage
+          persistentVolumeClaim:
+            claimName: wiki-ml-pvc
+
+ 
+

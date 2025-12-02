@@ -1,0 +1,69 @@
+# ============================
+# Python
+# ============================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.venv/
+env/
+venv/
+
+# ============================
+# uv / Python package manager
+# ============================
+.uv/
+
+# ============================
+# Model Artifacts (NEVER push to GitHub)
+# ============================
+models/
+*.joblib
+*.pkl
+*.json
+
+# Allow model configs if needed:
+!k8s/
+!/src/
+
+# ============================
+# Data (NEVER push raw datasets)
+# ============================
+data/
+*.csv
+*.tsv
+*.jsonl
+*.png
+
+# ============================
+# Logs
+# ============================
+logs/
+*.log
+
+# ============================
+# OS / Editor files
+# ============================
+.DS_Store
+Thumbs.db
+
+# ============================
+# Docker / Build Artifacts
+# ============================
+*.tar
+*.bak
+*.swp
+*.tmp
+
+# ============================
+# Kubernetes generated files
+# ============================
+*.yaml~
+*.yml~
+
+# ============================
+# Kind / Local cluster junk
+# (just to be safe)
+# ============================
+kind-config*

@@ -1,0 +1,43 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: wiki-ml-retrain
+spec:
+  schedule: "0 0 * * *"  # Every midnight (UTC)
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+
+      template:
+        spec:
+          restartPolicy: OnFailure
+
+          containers:
+            - name: wiki-train
+              image: wiki-train:latest
+              imagePullPolicy: IfNotPresent    # IMPORTANT
+              
+              # No custom command — use Dockerfile CMD
+              
+              volumeMounts:
+                - name: model-storage
+                  mountPath: /models
+                - name: model-storage
+                  mountPath: /data
+
+              resources:
+                requests:
+                  cpu: "200m"
+                  memory: "512Mi"
+                limits:
+                  cpu: "1"
+                  memory: "2Gi"
+
+          volumes:
+            - name: model-storage
+              persistentVolumeClaim:
+                claimName: wiki-ml-pvc
